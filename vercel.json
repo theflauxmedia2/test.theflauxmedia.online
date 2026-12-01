@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "node --test && node build.mjs",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "headers": [{ "source": "/(.*)", "headers": [
+    { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+    { "key": "Content-Security-Policy", "value": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" }
+  ] }]
+}
