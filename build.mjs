@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 // The words come from an app, so nothing in them may become HTML.
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// D-55: bare web addresses become links, and a section may carry one button (https only). 
+// D-55: bare web addresses become links, and a section may carry buttons (https only). 
 const linked = (t) => String(t ?? "").split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'])/).map((s, i) => (i % 2 ? `<a href="${esc(s)}">${esc(s)}</a>` : esc(s))).join("");
-const button = (b) => (b?.url?.startsWith("https://") ? `<p><a class="button" href="${esc(b.url)}">${esc(b.label)}</a></p>` : "");
+const buttons = (list = []) => list.filter((b) => b.url?.startsWith("https://")).map((b) => `<p><a class="button" href="${esc(b.url)}">${esc(b.label)}</a></p>`).join("");
 
 const page = (title, description, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,7 @@ const page = (title, description, body) => `<!doctype html>
 
 export const post = (p) => page(p.title, p.description, `<p><a href="/">All posts</a></p><article><h1>${esc(p.heroTitle)}</h1><p><time datetime="${esc(p.datePublished)}">${esc(p.datePublished)}</time></p>
 ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.imageAlt)}">` : ""}
-${p.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map((t) => `<p>${linked(t)}</p>`).join("")}${s.list?.length ? `<ul>${s.list.map((t) => `<li>${linked(t)}</li>`).join("")}</ul>` : ""}${button(s.button)}`).join("\n")}</article>`);
+${p.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map((t) => `<p>${linked(t)}</p>`).join("")}${s.list?.length ? `<ul>${s.list.map((t) => `<li>${linked(t)}</li>`).join("")}</ul>` : ""}${buttons(s.buttons)}`).join("\n")}</article>`);
 
 export const home = (posts) => page("Flaux Test", "Test site", `<h1>Flaux Test</h1><ul>${posts.map((p) => `<li><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a> (${esc(p.datePublished)})</li>`).join("") || "<li>No posts yet.</li>"}</ul>`);
 

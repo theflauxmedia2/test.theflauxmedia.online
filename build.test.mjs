@@ -12,6 +12,6 @@ test("words never become HTML; every page says noindex", () => {
 test("D-55: links are clickable, buttons are https only", () => {
   const html = (s) => post({ slug: "a", title: "t", heroTitle: "t", description: "d", datePublished: "2026-12-01", sections: [{ heading: "h", paragraphs: ["p"], ...s }] });
   assert.ok(html({ paragraphs: ["See https://a.com/x?a=1&b=2."] }).includes('<a href="https://a.com/x?a=1&amp;b=2">https://a.com/x?a=1&amp;b=2</a>.'));
-  assert.ok(html({ button: { label: "Book <b>", url: 'https://a.com/"x' } }).includes('href="https://a.com/&quot;x">Book &lt;b&gt;</a>'));
-  assert.ok(!html({ button: { label: "Go", url: "javascript:alert(1)" } }).includes("javascript:"));
+  assert.ok(html({ buttons: [{ label: "Book <b>", url: 'https://a.com/"x' }] }).includes('href="https://a.com/&quot;x">Book &lt;b&gt;</a>'));
+  assert.ok(!html({ buttons: [{ label: "Go", url: "javascript:alert(1)" }] }).includes("javascript:"));
 });
