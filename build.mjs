@@ -5,16 +5,20 @@ import { pathToFileURL } from "node:url";
 // The words come from an app, so nothing in them may become HTML.
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// D-55: bare web addresses become links, and a section may carry one button (https only). 
+const linked = (t) => String(t ?? "").split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'])/).map((s, i) => (i % 2 ? `<a href="${esc(s)}">${esc(s)}</a>` : esc(s))).join("");
+const button = (b) => (b?.url?.startsWith("https://") ? `<p><a class="button" href="${esc(b.url)}">${esc(b.label)}</a></p>` : "");
+
 const page = (title, description, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">
-<style>body{font:18px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1rem;color:#111;background:#fff}img{max-width:100%;height:auto;border-radius:12px}.note{background:#fff3c4;padding:.6rem .9rem;border-radius:8px;font-size:.9rem}</style></head>
+<style>body{font:18px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1rem;color:#111;background:#fff}img{max-width:100%;height:auto;border-radius:12px}.button{display:inline-block;background:#111;color:#fff;padding:.7rem 1.2rem;border-radius:8px;text-decoration:none}a{overflow-wrap:anywhere}.note{background:#fff3c4;padding:.6rem .9rem;border-radius:8px;font-size:.9rem}</style></head>
 <body><p class="note">Test site for Flaux Surface. Not a real business.</p>${body}</body></html>
 `;
 
 export const post = (p) => page(p.title, p.description, `<p><a href="/">All posts</a></p><article><h1>${esc(p.heroTitle)}</h1><p><time datetime="${esc(p.datePublished)}">${esc(p.datePublished)}</time></p>
 ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.imageAlt)}">` : ""}
-${p.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("")}${s.list?.length ? `<ul>${s.list.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`).join("\n")}</article>`);
+${p.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map((t) => `<p>${linked(t)}</p>`).join("")}${s.list?.length ? `<ul>${s.list.map((t) => `<li>${linked(t)}</li>`).join("")}</ul>` : ""}${button(s.button)}`).join("\n")}</article>`);
 
 export const home = (posts) => page("Flaux Test", "Test site", `<h1>Flaux Test</h1><ul>${posts.map((p) => `<li><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a> (${esc(p.datePublished)})</li>`).join("") || "<li>No posts yet.</li>"}</ul>`);
 
